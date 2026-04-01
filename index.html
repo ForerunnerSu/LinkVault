@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkVault - 个人链接收藏夹</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">📚 LinkVault</h1>
+            <button class="add-btn" id="addBtn">
+                <span class="plus-icon">+</span>
+                添加链接
+            </button>
+        </header>
+
+        <main class="main-content">
+            <nav class="category-nav" id="categoryNav">
+                <button class="category-btn active" data-category="all">
+                    <span class="category-icon">🏠</span>
+                    <span class="category-name">全部</span>
+                </button>
+                <button class="category-btn" data-category="study">
+                    <span class="category-icon">📚</span>
+                    <span class="category-name">学习</span>
+                </button>
+                <button class="category-btn" data-category="entertainment">
+                    <span class="category-icon">🎮</span>
+                    <span class="category-name">娱乐</span>
+                </button>
+                <button class="category-btn" data-category="work">
+                    <span class="category-icon">💼</span>
+                    <span class="category-name">工作</span>
+                </button>
+                <button class="category-btn" data-category="social">
+                    <span class="category-icon">💬</span>
+                    <span class="category-name">社交</span>
+                </button>
+                <button class="category-btn" data-category="tools">
+                    <span class="category-icon">🔧</span>
+                    <span class="category-name">工具</span>
+                </button>
+                <button class="category-btn" data-category="news">
+                    <span class="category-icon">📰</span>
+                    <span class="category-name">资讯</span>
+                </button>
+            </nav>
+            
+            <div class="links-grid" id="linksGrid">
+            </div>
+            
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🔗</div>
+                <p>还没有收藏任何链接</p>
+                <p class="empty-hint">点击上方"添加链接"按钮开始收藏</p>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>添加新链接</h2>
+                <button class="close-btn" id="closeBtn">&times;</button>
+            </div>
+            <form id="linkForm">
+                <div class="form-group">
+                    <label for="linkUrl">链接地址</label>
+                    <input type="url" id="linkUrl" placeholder="https://example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="linkTitle">标题（可选）</label>
+                    <input type="text" id="linkTitle" placeholder="留空将自动获取网站标题">
+                </div>
+                <div class="form-group">
+                    <label for="linkCategory">分区</label>
+                    <select id="linkCategory">
+                        <option value="study">📚 学习</option>
+                        <option value="entertainment">🎮 娱乐</option>
+                        <option value="work">💼 工作</option>
+                        <option value="social">💬 社交</option>
+                        <option value="tools">🔧 工具</option>
+                        <option value="news">📰 资讯</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" id="cancelBtn">取消</button>
+                    <button type="submit" class="submit-btn">添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="browser-view" id="browserView">
+        <div class="browser-header">
+            <div class="browser-controls">
+                <button class="browser-btn" id="browserBack" title="后退">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <button class="browser-btn" id="browserForward" title="前进">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button>
+                <button class="browser-btn" id="browserRefresh" title="刷新">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 4v6h-6M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="browser-url-bar">
+                <input type="text" id="browserUrl" placeholder="输入网址" readonly>
+            </div>
+            <div class="browser-actions">
+                <button class="browser-btn" id="browserOpenExternal" title="在新标签页打开">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                </button>
+                <button class="browser-btn browser-close-btn" id="browserClose" title="关闭">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="browser-content">
+            <iframe id="browserFrame" src="about:blank" sandbox="allow-same-origin allow-scripts allow-popups allow-forms"></iframe>
+            <div class="browser-loading" id="browserLoading">
+                <div class="loading-spinner"></div>
+                <p>正在加载...</p>
+            </div>
+            <div class="browser-error" id="browserError">
+                <div class="error-icon">⚠️</div>
+                <p>无法加载此网页</p>
+                <p class="error-hint">某些网站可能不允许在 iframe 中加载</p>
+                <button class="retry-btn" id="browserRetry">重试</button>
+                <button class="external-btn" id="browserOpenExternalError">在新标签页打开</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
